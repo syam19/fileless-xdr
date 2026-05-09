@@ -1,0 +1,31 @@
+{
+  "accuracy": 1.0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1_score": 1.0,
+  "roc_auc": 1.0,
+  "cv_accuracy_mean": 1.0,
+  "cv_accuracy_std": 0.0,
+  "cv_f1_mean": 1.0,
+  "cv_f1_std": 0.0,
+  "cv_roc_auc_mean": 1.0,
+  "best_params": {
+    "max_depth": 12,
+    "min_samples_leaf": 1,
+    "min_samples_split": 2,
+    "n_estimators": 200
+  },
+  "samples": 10000,
+  "train_samples": 8000,
+  "test_samples": 2000,
+  "features": 18,
+  "malicious_ratio": 0.5,
+  "confusion_matrix": {
+    "tn": 1000,
+    "fp": 0,
+    "fn": 0,
+    "tp": 1000
+  },
+  "trained_at": "2026-05-08T12:49:44.026988",
+  "model_type": "RandomForestClassifier"
+}

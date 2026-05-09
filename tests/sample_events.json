@@ -1,0 +1,4 @@
+{"type":"proc","pid":101,"ppid":1,"image":"C:\\Windows\\System32\\notepad.exe","cmdline":"","rwx_regions":0,"unbacked_exec_pages":0,"ts":1690000000}
+{"type":"proc","pid":202,"ppid":1,"image":"C:\\Windows\\System32\\powershell.exe","cmdline":"EncodedCommand aGVsbG8=","rwx_regions":1,"unbacked_exec_pages":0,"ts":1690000010}
+{"type":"proc","pid":303,"ppid":202,"image":"C:\\Windows\\Temp\\evil.dll","cmdline":"","rwx_regions":3,"unbacked_exec_pages":2,"ts":1690000020}
+

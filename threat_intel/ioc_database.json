@@ -1,0 +1,57 @@
+{
+  "malicious_ips": [
+    "10.0.0.1",
+    "192.168.1.100",
+    "172.16.0.99"
+  ],
+  "malicious_domains": [
+    "evil.com",
+    "malware.xyz",
+    "c2server.net",
+    "payload.download",
+    "reverse-shell.io",
+    "exploit-kit.ru"
+  ],
+  "malicious_hashes": {
+    "mimikatz": "e3b0c44298fc1c149afbf4c8996fb924",
+    "cobaltstrike": "d7a8fbb307d7809469ca9abcb0082e4f"
+  },
+  "suspicious_process_names": [
+    "mimikatz",
+    "lazagne",
+    "bloodhound",
+    "sharphound",
+    "rubeus",
+    "seatbelt",
+    "winpeas",
+    "linpeas",
+    "pspy",
+    "chisel",
+    "ligolo",
+    "sliver",
+    "covenant",
+    "empire",
+    "metasploit",
+    "msfvenom",
+    "ncat",
+    "socat",
+    "netcat"
+  ],
+  "suspicious_paths": [
+    "/tmp/.",
+    "/dev/shm/",
+    "/var/tmp/.",
+    "C:\\Users\\Public\\",
+    "C:\\ProgramData\\.",
+    "\\AppData\\Local\\Temp\\"
+  ],
+  "yara_like_patterns": [
+    "wget.*\\|.*bash",
+    "curl.*\\|.*sh",
+    "python.*-c.*import.*os",
+    "base64.*-d.*\\|.*bash",
+    "/dev/tcp/\\d+\\.\\d+",
+    "nc\\s+-e\\s+/bin",
+    "mkfifo.*/tmp/"
+  ]
+}

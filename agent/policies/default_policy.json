@@ -1,0 +1,12 @@
+{
+  "mode": "lab",
+  "thresholds": {
+    "rwx_regions_high": 1
+  },
+  "scores": {
+    "rwx_high": 10,
+    "unbacked_exec": 8,
+    "ps_encoded": 6
+  },
+  "score_unit": 5
+}

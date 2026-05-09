@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Incident {{ alert.incident_id }}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    :root{--bg:#0a0e1a;--surface:#111827;--card:#1a2235;--glass:rgba(26,34,53,.7);--border:rgba(99,102,241,.15);--accent:#6366f1;--accent2:#8b5cf6;--accent3:#06b6d4;--green:#10b981;--yellow:#f59e0b;--orange:#f97316;--red:#ef4444;--text:#e2e8f0;--text2:#94a3b8;--text3:#64748b}
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+    .topbar{background:linear-gradient(135deg,rgba(99,102,241,.12),rgba(139,92,246,.08));backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:16px 32px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:100}
+    .topbar a{color:var(--text2);font-size:14px;text-decoration:none;transition:color .15s}.topbar a:hover{color:var(--accent)}
+    .topbar h1{font-size:18px;font-weight:600;color:var(--text)}
+    .container{max-width:1200px;margin:0 auto;padding:24px}
+    .card{background:var(--glass);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:16px}
+    .card h2{font-size:15px;font-weight:600;margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    @media(max-width:768px){.grid2{grid-template-columns:1fr}}
+    .sev-banner{padding:20px 24px;border-radius:16px;display:flex;align-items:center;gap:16px;margin-bottom:16px}
+    .sev-banner.critical{background:linear-gradient(135deg,rgba(239,68,68,.15),rgba(239,68,68,.05));border:1px solid rgba(239,68,68,.25)}
+    .sev-banner.high{background:linear-gradient(135deg,rgba(249,115,22,.15),rgba(249,115,22,.05));border:1px solid rgba(249,115,22,.25)}
+    .sev-banner.medium{background:linear-gradient(135deg,rgba(245,158,11,.12),rgba(245,158,11,.04));border:1px solid rgba(245,158,11,.2)}
+    .sev-banner.low{background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(16,185,129,.04));border:1px solid rgba(16,185,129,.2)}
+    .sev-banner .sev-icon{font-size:32px}
+    .sev-banner .sev-text{font-size:22px;font-weight:700;text-transform:uppercase}
+    .sev-banner.critical .sev-text{color:#fca5a5}.sev-banner.high .sev-text{color:#fdba74}.sev-banner.medium .sev-text{color:#fde68a}.sev-banner.low .sev-text{color:#6ee7b7}
+    .info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+    .info-item{padding:14px;border-radius:10px;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.04)}
+    .info-item .lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px}.info-item .val{font-size:16px;font-weight:600;margin-top:4px}
+    .reason-chip{display:inline-block;padding:4px 10px;border-radius:8px;font-size:11px;font-weight:600;background:rgba(139,92,246,.12);color:#c4b5fd;margin:2px}
+    .mitre-chip{display:inline-block;padding:4px 10px;border-radius:8px;font-size:11px;font-weight:600;background:rgba(6,182,212,.12);color:#67e8f9;margin:2px}
+    pre{background:rgba(0,0,0,.4);padding:16px;border-radius:10px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.6;color:#a5b4fc;border:1px solid rgba(99,102,241,.1)}
+    .btn{display:inline-block;padding:10px 20px;border-radius:10px;border:none;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif}
+    .btn-danger{background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid rgba(239,68,68,.3)}.btn-danger:hover{background:rgba(239,68,68,.25)}
+    .btn-warn{background:rgba(245,158,11,.12);color:#fde68a;border:1px solid rgba(245,158,11,.2)}.btn-warn:hover{background:rgba(245,158,11,.2)}
+    .btn-info{background:rgba(99,102,241,.12);color:#a5b4fc;border:1px solid rgba(99,102,241,.2)}.btn-info:hover{background:rgba(99,102,241,.2)}
+    .btn-ok{background:rgba(16,185,129,.12);color:#6ee7b7;border:1px solid rgba(16,185,129,.2)}.btn-ok:hover{background:rgba(16,185,129,.2)}
+    .ml-bar{height:8px;border-radius:4px;background:rgba(255,255,255,.06);overflow:hidden;margin-top:8px}
+    .ml-bar-fill{height:100%;border-radius:4px;transition:width .5s}
+    .action-result{margin-top:12px;padding:12px;border-radius:8px;font-size:13px;display:none}
+    .footer{text-align:center;padding:32px;color:var(--text3);font-size:12px}
+
+    /* Process Tree */
+    .proc-tree{position:relative;padding-left:20px}
+    .proc-node{position:relative;padding:10px 14px;margin-bottom:4px;border-radius:10px;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.04);font-size:12px;transition:background .15s}
+    .proc-node:hover{background:rgba(99,102,241,.08)}
+    .proc-node::before{content:'';position:absolute;left:-16px;top:50%;width:12px;height:2px;background:rgba(99,102,241,.3)}
+    .proc-node:not(:last-child)::after{content:'';position:absolute;left:-16px;top:50%;bottom:-8px;width:2px;background:rgba(99,102,241,.15)}
+    .proc-node .pn-pid{font-weight:700;color:var(--accent);margin-right:8px}
+    .proc-node .pn-name{color:var(--text);font-weight:600}
+    .proc-node .pn-cmd{color:var(--text3);font-size:11px;margin-top:2px;font-family:'JetBrains Mono',monospace;word-break:break-all}
+    .proc-node.highlight{border-color:rgba(239,68,68,.3);background:rgba(239,68,68,.06)}
+
+    /* IoC Match */
+    .ioc-match{padding:10px 14px;border-radius:10px;margin-bottom:6px;font-size:12px;display:flex;align-items:center;gap:10px}
+    .ioc-match.critical{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2)}
+    .ioc-match.high{background:rgba(249,115,22,.08);border:1px solid rgba(249,115,22,.2)}
+    .ioc-match.medium{background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.15)}
+    .ioc-icon{font-size:16px;flex-shrink:0}
+    .ioc-type{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px}
+    .ioc-desc{color:var(--text2)}
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="/">← Back to Dashboard</a>
+  <h1>Incident Investigation</h1>
+</div>
+
+<div class="container">
+  <!-- Severity Banner -->
+  <div class="sev-banner {{ alert.severity }}">
+    <div class="sev-icon">{% if alert.severity == 'critical' %}🔴{% elif alert.severity == 'high' %}🟠{% elif alert.severity == 'medium' %}🟡{% else %}🟢{% endif %}</div>
+    <div>
+      <div class="sev-text">{{ alert.severity }} Threat</div>
+      <div style="font-size:13px;color:var(--text2);margin-top:2px">{{ alert.incident_id }}</div>
+    </div>
+    <div style="margin-left:auto;text-align:right">
+      <div style="font-size:28px;font-weight:700">{{ alert.score }}</div>
+      <div style="font-size:11px;color:var(--text3)">Total Score</div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <!-- Left Column -->
+    <div>
+      <!-- Quick Info -->
+      <div class="card">
+        <h2>Detection Summary</h2>
+        <div class="info-grid">
+          <div class="info-item"><div class="lbl">Rule Score</div><div class="val">{{ alert.rule_score|default(alert.score) }}</div></div>
+          <div class="info-item"><div class="lbl">Probability</div><div class="val">{{ "%.0f"|format(alert.prob * 100) }}%</div></div>
+          <div class="info-item"><div class="lbl">PID</div><div class="val">{{ alert.event.pid|default('—') }}</div></div>
+          <div class="info-item"><div class="lbl">PPID</div><div class="val">{{ alert.event.ppid|default('—') }}</div></div>
+        </div>
+        <div style="margin-top:16px">
+          <div style="font-size:11px;color:var(--text3);margin-bottom:6px">DETECTION REASONS</div>
+          {% for r in alert.reasons %}<span class="reason-chip">{{ r }}</span>{% endfor %}
+        </div>
+      </div>
+
+      <!-- Process Ancestry -->
+      <div class="card">
+        <h2>Process Ancestry Chain</h2>
+        <div class="proc-tree" id="procTree">
+          <div style="color:var(--text3);font-size:12px">Loading process tree...</div>
+        </div>
+      </div>
+
+      <!-- MITRE ATT&CK -->
+      <div class="card">
+        <h2>MITRE ATT&CK Mapping</h2>
+        {% if alert.mitre_attack %}
+          {% for m in alert.mitre_attack %}
+          <div style="padding:8px 12px;border-radius:8px;background:rgba(6,182,212,.06);margin-bottom:8px;border:1px solid rgba(6,182,212,.1)">
+            <div style="font-weight:600;color:#67e8f9;font-size:13px">{{ m.technique }} — {{ m.name }}</div>
+            <div style="font-size:11px;color:var(--text3);margin-top:2px">Tactic: {{ m.tactic }}</div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <p style="color:var(--text3);font-size:13px">No MITRE techniques mapped.</p>
+        {% endif %}
+      </div>
+
+      <!-- ML Explainability -->
+      <div class="card">
+        <h2>ML Analysis</h2>
+        {% if alert.ml_result.ml_available %}
+          <div class="info-grid" style="grid-template-columns:1fr 1fr">
+            <div class="info-item">
+              <div class="lbl">ML Verdict</div>
+              <div class="val" style="color:{% if alert.ml_result.ml_malicious %}var(--red){% else %}var(--green){% endif %}">
+                {% if alert.ml_result.ml_malicious %}MALICIOUS{% else %}BENIGN{% endif %}
+              </div>
+            </div>
+            <div class="info-item">
+              <div class="lbl">ML Probability</div>
+              <div class="val">{{ "%.1f"|format(alert.ml_result.ml_probability * 100) }}%</div>
+            </div>
+          </div>
+          <div style="margin-top:12px">
+            <div style="font-size:11px;color:var(--text3);margin-bottom:4px">CONFIDENCE</div>
+            <div class="ml-bar"><div class="ml-bar-fill" style="width:{{ alert.ml_result.ml_probability * 100 }}%;background:{% if alert.ml_result.ml_probability > 0.7 %}var(--red){% elif alert.ml_result.ml_probability > 0.4 %}var(--yellow){% else %}var(--green){% endif %}"></div></div>
+          </div>
+          {% if alert.ml_result.ml_explanation %}
+          <div style="margin-top:12px;font-size:12px;color:var(--text2);padding:10px;background:rgba(0,0,0,.2);border-radius:8px">
+            {{ alert.ml_result.ml_explanation }}
+          </div>
+          {% endif %}
+        {% else %}
+          <p style="color:var(--text3);font-size:13px">ML model not available for this event.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Right Column -->
+    <div>
+      <!-- IoC Matches -->
+      <div class="card">
+        <h2>Threat Intelligence Matches</h2>
+        <div id="iocMatches">
+          {% if alert.ioc_matches %}
+            {% for ioc in alert.ioc_matches %}
+            <div class="ioc-match {{ ioc.severity }}">
+              <div class="ioc-icon">{% if ioc.type == 'suspicious_tool' %}🔧{% elif ioc.type == 'malicious_ip' %}🌐{% elif ioc.type == 'malicious_domain' %}🔗{% elif ioc.type == 'yara_pattern' %}📝{% else %}⚠️{% endif %}</div>
+              <div>
+                <div class="ioc-type">{{ ioc.type }}</div>
+                <div class="ioc-desc">{{ ioc.description }}</div>
+                <div style="font-size:10px;color:var(--text3);margin-top:2px">Indicator: <code style="color:var(--accent)">{{ ioc.indicator }}</code></div>
+              </div>
+            </div>
+            {% endfor %}
+          {% else %}
+            <p style="color:var(--text3);font-size:13px">No IoC matches for this event.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Event Data -->
+      <div class="card">
+        <h2>Raw Event Data</h2>
+        <pre>{{ alert.event | tojson(indent=2) }}</pre>
+      </div>
+
+      <!-- Actions -->
+      <div class="card">
+        <h2>Response Actions</h2>
+        <p style="font-size:12px;color:var(--text3);margin-bottom:12px">User-space mitigation:</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px">
+          <button class="btn btn-danger" onclick="doAction('kill',{pid:{{ alert.event.pid|default(0) }}})">⚡ Kill Process</button>
+          <button class="btn btn-warn" onclick="doAction('forensics',{})">🔬 Collect Forensics</button>
+          <button class="btn btn-info" onclick="doAction('dump_memory',{pid:{{ alert.event.pid|default(0) }}})">💾 Memory Dump</button>
+          <button class="btn btn-ok" onclick="doAction('ack',{})">✓ Acknowledge</button>
+        </div>
+        <p style="font-size:12px;color:var(--text3);margin-bottom:12px">Kernel-level mitigation:</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button class="btn btn-danger" onclick="doAction('kernel_kill',{pid:{{ alert.event.pid|default(0) }}})">🔥 SIGKILL (Kernel)</button>
+          <button class="btn btn-warn" onclick="doAction('freeze',{pid:{{ alert.event.pid|default(0) }}})">🧊 Freeze (cgroup/SIGSTOP)</button>
+          <button class="btn btn-info" onclick="doAction('contain',{pid:{{ alert.event.pid|default(0) }}})">🛡️ Contain (Freeze+Seccomp+Dump)</button>
+          <button class="btn btn-info" onclick="doAction('seccomp',{pid:{{ alert.event.pid|default(0) }}})">🔒 Seccomp Profile</button>
+        </div>
+        <div id="actionResult" class="action-result"></div>
+      </div>
+
+      <!-- Action Log -->
+      <div class="card">
+        <h2>Action Log</h2>
+        {% if alert.actions.executed %}
+          {% for act in alert.actions.executed %}
+          <div style="padding:8px 12px;border-radius:8px;background:rgba(0,0,0,.2);margin-bottom:6px;font-size:12px;border:1px solid rgba(255,255,255,.04)">
+            <span style="font-weight:600;color:var(--accent)">{{ act.action }}</span>
+            <span style="color:var(--text3);margin-left:8px">{{ act.meta|default('{}') }}</span>
+            {% if act.ts %}<span style="float:right;color:var(--text3);font-size:10px">ts={{ act.ts }}</span>{% endif %}
+          </div>
+          {% endfor %}
+        {% else %}
+          <p style="color:var(--text3);font-size:13px">No actions executed yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">Fileless-XDR — Incident Investigation Console</div>
+
+<script>
+function doAction(action, params) {
+  const result = document.getElementById('actionResult');
+  result.style.display = 'block';
+  result.style.background = 'rgba(99,102,241,.1)';
+  result.textContent = 'Executing ' + action + '...';
+
+  fetch('/api/action', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({incident: '{{ alert.incident_id }}', action: action, params: params})
+  })
+  .then(r => r.json())
+  .then(d => {
+    if (d.ok) {
+      result.style.background = 'rgba(16,185,129,.12)';
+      result.textContent = '✅ ' + action + ' completed successfully.';
+      setTimeout(() => location.reload(), 1500);
+    } else {
+      result.style.background = 'rgba(239,68,68,.12)';
+      result.textContent = '❌ ' + action + ' failed: ' + (d.error || 'unknown');
+    }
+  })
+  .catch(e => {
+    result.style.background = 'rgba(239,68,68,.12)';
+    result.textContent = '❌ Error: ' + e.message;
+  });
+}
+
+// Load process ancestry tree
+(function loadProcessTree() {
+  const pid = {{ alert.event.pid|default(0) }};
+  if (!pid) {
+    document.getElementById('procTree').innerHTML = '<div style="color:var(--text3);font-size:12px">No PID available for ancestry lookup.</div>';
+    return;
+  }
+  fetch('/api/process-ancestry/' + pid)
+    .then(r => r.json())
+    .then(d => {
+      const tree = document.getElementById('procTree');
+      if (!d.ancestry || d.ancestry.length === 0) {
+        tree.innerHTML = '<div style="color:var(--text3);font-size:12px">Process no longer running — ancestry unavailable.</div>';
+        return;
+      }
+      let html = '';
+      d.ancestry.forEach((p, i) => {
+        const isTarget = i === 0;
+        html += `<div class="proc-node ${isTarget ? 'highlight' : ''}">
+          <span class="pn-pid">PID ${p.pid}</span>
+          <span class="pn-name">${p.name||'unknown'}</span>
+          ${p.username ? '<span style="color:var(--text3);font-size:10px;margin-left:8px">user: '+p.username+'</span>' : ''}
+          <div class="pn-cmd">${p.cmdline||''}</div>
+        </div>`;
+      });
+      tree.innerHTML = html;
+    })
+    .catch(() => {
+      document.getElementById('procTree').innerHTML = '<div style="color:var(--text3);font-size:12px">Could not load process ancestry.</div>';
+    });
+})();
+</script>
+</body>
+</html>

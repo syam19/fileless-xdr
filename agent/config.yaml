@@ -1,0 +1,4 @@
+# agent/config.yaml
+auto_mitigation: false
+allow_destructive: false
+forensics_dir: ./forensics

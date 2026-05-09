@@ -1,0 +1,20 @@
+{
+  "rwx_regions": 0.089111,
+  "unbacked_exec_pages": 0.039242,
+  "has_encoded_command": 0.001531,
+  "lolbin_usage": 0.02464,
+  "exec_from_tmp": 0.003982,
+  "high_risk_shell": 0.000882,
+  "cmdline_entropy": 0.207936,
+  "cmdline_length": 0.306383,
+  "parent_child_anomaly": 0.063656,
+  "injection_indicator": 0.004897,
+  "has_target_pid": 0.000424,
+  "suspicious_syscall": 0.004904,
+  "is_root_uid": 0.0,
+  "privilege_escalation_signal": 0.017147,
+  "persistence_indicator": 0.006183,
+  "net_connections": 0.092958,
+  "file_writes": 0.136123,
+  "suspicious_dll_path": 0.0
+}
